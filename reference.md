@@ -11,6 +11,8 @@ Full command reference for `pav`.
 - [`pav deals`](#pav-deals)
 - [`pav drug-applications`](#pav-drug-applications)
 - [`pav drugs`](#pav-drugs)
+- [`pav financings`](#pav-financings)
+- [`pav models`](#pav-models)
 - [`pav orange-book-exclusivities`](#pav-orange-book-exclusivities)
 - [`pav orange-book-patents`](#pav-orange-book-patents)
 - [`pav orange-book-products`](#pav-orange-book-products)
@@ -19,6 +21,7 @@ Full command reference for `pav`.
 - [`pav programs`](#pav-programs)
 - [`pav purple-book-products`](#pav-purple-book-products)
 - [`pav recalls`](#pav-recalls)
+- [`pav systemone`](#pav-systemone)
 - [`pav trials`](#pav-trials)
 - [`pav warning-letters`](#pav-warning-letters)
 
@@ -251,6 +254,58 @@ One drug across every company that develops it. `drug` is a complete name, code 
 | `--sort` | `string` | No | One of `highest_phase`, `name`, `program_count`; prefix `-` to descend. Default `-highest_phase`. |
 | `--limit` | `integer` | No | Rows per page (1-200). |
 | `--cursor` | `string` | No | `next_cursor` from the previous page. |
+
+---
+
+### `pav financings`
+
+#### `pav financings get`
+
+One financing with its security tranches, participants, lifecycle events and SEC filings.
+
+`GET /v1/financings/{financing_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--financing-id` | `string (uuid)` | Yes | Financing id. |
+
+#### `pav financings list`
+
+Biotech equity financings (PIPEs, registered directs, follow-ons, warrant inducements and facilities), one row per financing. `from`/`to` filter on `announced_date`.
+
+`GET /v1/financings`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--company-id` | `string` | No | Company ids, comma-separated. Includes the companies each one owns. |
+| `--company` | `string` | No | Ticker, company slug, or exact registered name/synonym; comma-separated. Includes the companies each one owns. Ambiguous text (matches more than one tracked company) is a 400 naming the candidates. |
+| `--participant-id` | `string` | No | Investor, placement agent or underwriter company ids, comma-separated. Includes the companies each one owns. |
+| `--participant` | `string` | No | Investor, placement agent or underwriter ticker, company slug or exact registered name/synonym; comma-separated. Includes the companies each one owns. Ambiguous text (matches more than one tracked company) is a 400 naming the candidates. |
+| `--participant-role` | `string` | No | Participant roles, comma-separated: `lead_investor`, `investor`, `insider_investor`, `lead_placement_agent`, `co_placement_agent`, `underwriter`. |
+| `--financing-type` | `string` | No | Financing types, comma-separated: `pipe`, `registered_direct`, `rd_with_pipe_warrants`, `reverse_merger_pipe`, `warrant_inducement`, `convertible_financing`, `cmpo`, `underwritten_follow_on`, `atm_program`, `equity_line`, `debt_with_warrants`, `debt_to_equity_exchange`, `other`. |
+| `--stage` | `string` | No | Current lifecycle stage (`latest_stage`), comma-separated: `announced`, `priced`, `closed`, `resale_filed`, `resale_effective`, `terminated`. |
+| `--discrete-pipe-only` | `boolean` | No | Only discrete PIPE and structured equity financings (excludes marketed follow-ons, CMPOs, ATMs, equity lines and debt). |
+| `--has-warrants` | `string` | No | Filter by whether the financing includes investor warrants (`true` or `false`). |
+| `--has-prefunded-warrants` | `string` | No | Filter by whether the financing includes pre-funded warrants (`true` or `false`). |
+| `--has-toxic-features` | `string` | No | Filter by whether any tranche includes price-reset, full-ratchet, variable-rate, alternative-cashless or fundamental-transaction-put terms (`true` or `false`). |
+| `--has-tier1-specialist` | `string` | No | Filter by whether a tier-1 biotech specialist investor participated (`true` or `false`). |
+| `--min-gross-proceeds-usd` | `string` | No | Minimum `initial_gross_proceeds_usd` in USD. |
+| `--max-gross-proceeds-usd` | `string` | No | Maximum `initial_gross_proceeds_usd` in USD. |
+| `--from` | `string` | No | On or after this date. |
+| `--to` | `string` | No | On or before this date. |
+| `--sort` | `string` | No | One of `announced_date`, `initial_gross_proceeds_usd`, `net_proceeds_usd`, `discount_to_close_pct`, `immediate_dilution_pct`, `stock_return_30d_pct`; prefix `-` to descend. Default `-announced_date`. |
+| `--limit` | `integer` | No | Rows per page (1-200). |
+| `--cursor` | `string` | No | `next_cursor` from the previous page. |
+
+---
+
+### `pav models`
+
+#### `pav models list`
+
+Available Kit-1 decision models accepted by `POST /v1/systemone`.
+
+`GET /v1/models`
 
 ---
 
@@ -525,6 +580,20 @@ Drug, biologic and device recalls: `title` is the product, `description` the rea
 | `--sort` | `string` | No | `document_date` or `event_date`; prefix `-` to descend. |
 | `--limit` | `integer` | No | Rows per page (1-200). |
 | `--cursor` | `string` | No | `next_cursor` from the previous page. |
+
+---
+
+### `pav systemone`
+
+#### `pav systemone evaluate`
+
+Answer one or more typed `choice`, `noul` or `score` questions over `state` in a single pass, with conformal auto-accept flags and `kit-1-duo` cross-model agreement signals. Compatible with the TypeSafe System One wire contract.
+
+`POST /v1/systemone`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
