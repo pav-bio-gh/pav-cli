@@ -32,3 +32,6 @@ install-path = ["$XDG_BIN_HOME/", "$XDG_DATA_HOME/../bin", "~/.local/bin"]
 install-updater = false
 default-features = false
 features = ["rustls"]
+
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
